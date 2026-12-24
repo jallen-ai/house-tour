@@ -35,8 +35,10 @@ if(!pw){
   if(pw.length<20)throw Error('Anyone can download the encrypted files and guess offline, so the password must be long: use 5 random words.');
   const ITER=600000,salt=crypto.createHash('sha256').update('house-tour|'+pw).digest().subarray(0,16);   // same password, same salt: remembered devices keep working after an update
   const key=crypto.pbkdf2Sync(pw,salt,ITER,32,'sha256');
-  const enc=d=>{const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,c.update(d),c.final(),c.getAuthTag()])};
-  const map={};let i=0;for(const f in files){const n=`d/${String(i++).padStart(3,'0')}-${crypto.createHmac('sha256',key).update(files[f]).digest('hex').slice(0,8)}.bin`;map[f]=[n,files[f].length];put(n,enc(files[f]))}
+  // The nonce comes from the file's own contents, so an unchanged picture encrypts to the same bytes and an update only uploads what changed.
+  const mac=(t,d)=>crypto.createHmac('sha256',key).update(t).update(d).digest();
+  const enc=d=>{const iv=mac('nonce|',d).subarray(0,12),c=crypto.createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,c.update(d),c.final(),c.getAuthTag()])};
+  const map={};for(const f in files){const n=`d/${mac('name|',files[f]).toString('hex').slice(0,16)}.bin`;map[f]=[n,files[f].length];put(n,enc(files[f]))}
   html=html.replace('</head>',css(p=>'@@'+p+'@@')+'</head>').replace('</body>',()=>'<script type="module">'+js.replace(/<\/script/gi,'<\\/script')+'</script></body>');
   put('d/page.bin',enc(Buffer.from(JSON.stringify({html,map}))));
   put('index.html',fs.readFileSync(path.join(root,'tools/lock.html'),'utf8').replace('@SALT@',salt.toString('base64')).replace('@ITER@',ITER));

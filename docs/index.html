@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>House tour</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1b1a);--ink:light-dark(#211c1a,#f2eee8);--mute:light-dark(#6a615b,#b3a9a0);--line:light-dark(#8d837a,#7d746c);--acc:light-dark(#7a2c17,#e08a66);--on:light-dark(#fff,#1d1b1a)}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:17px/1.45 Jost,"Century Gothic",Futura,sans-serif}
+form{width:min(380px,100%);display:grid;gap:14px}h1{font-size:28px;font-weight:600;line-height:1.1;margin:0}p{margin:0;color:var(--mute)}label{font-weight:500}
+input[type=password],input[type=text]{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:48px;padding:0 13px;margin-top:5px}
+button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:9px;background:var(--acc);color:var(--on);cursor:pointer}button:disabled{opacity:.6;cursor:default}
+.c{display:flex;gap:9px;align-items:center;font-weight:400}.c input{width:20px;height:20px;accent-color:var(--acc);margin:0}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}progress{width:100%;height:8px;accent-color:var(--acc)}[hidden]{display:none!important}#m{color:var(--ink);min-height:1.45em}
+</style></head><body>
+<form id="f"><h1>House tour</h1><p id="i">Enter the family password to look around.</p>
+<div id="e"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></div>
+<label class="c" id="s"><input id="v" type="checkbox">Show password</label><label class="c" id="r"><input id="k" type="checkbox" checked>Remember on this device</label>
+<button id="b">Open the house</button><progress id="g" max="1" value="0" hidden aria-label="Loading"></progress><p id="m" role="status"></p></form>
+<script>
+(()=>{const $=i=>document.getElementById(i),SALT=Uint8Array.from(atob('7bbLWE989Ui8YXufNBCbWQ=='),c=>c.charCodeAt(0)),ITER=600000,KEY='houseTour.key';
+const store={get(){try{return localStorage.getItem(KEY)}catch{}},set(v){try{localStorage.setItem(KEY,v)}catch{}},del(){try{localStorage.removeItem(KEY)}catch{}}};
+const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+const stretch=async pw=>new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:SALT,iterations:ITER},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']),256));
+const get=async(u,opt)=>{for(let t=0;;t++){try{const r=await fetch(u,opt);if(!r.ok)throw 0;return new Uint8Array(await r.arrayBuffer())}catch{if(t>1)throw Error('net');await new Promise(r=>setTimeout(r,600))}}};
+const open=(k,d)=>crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},k,d.subarray(12));
+const busy=on=>{$('b').disabled=on;for(const i of['e','s','r','b'])$(i).hidden=on;$('g').hidden=!on};
+async function enter(raw,typed){busy(true);$('m').textContent='Unlocking';let page,k;const data=await get('d/page.bin',{cache:'no-cache'});
+ try{k=await imp(raw);page=JSON.parse(new TextDecoder().decode(await open(k,data)))}catch{store.del();busy(false);$('m').textContent=typed?'That password did not work. Check the spaces and spelling, then try again.':'The password has changed. Please enter the new one.';$('p').focus();return}
+ if(typed&&$('k').checked)store.set(btoa(String.fromCharCode(...raw)));
+ $('i').textContent='Bringing in the house. The first visit takes the longest.';$('m').textContent='';
+ const url={},list=Object.entries(page.map),all=list.reduce((a,[,v])=>a+v[1],0);let got=0,n=0;
+ const type=f=>f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':f.endsWith('.woff2')?'font/woff2':'image/jpeg';
+ await Promise.all(Array.from({length:6},async()=>{while(n<list.length){const[f,[a,z]]=list[n++];url[f]=URL.createObjectURL(new Blob([await open(k,await get(a))],{type:type(f)}));got+=z;$('g').value=got/all}}));
+ const html=page.html.replace(/@@([^@]+)@@/g,(_,f)=>url[f]);window.HX=u=>url[u]||u;document.open();document.write(html);document.close()}
+const go=(raw,typed)=>enter(raw,typed).catch(()=>{busy(false);$('m').textContent='The house did not finish loading. Check your connection and try again.'});
+$('v').onchange=()=>$('p').type=$('v').checked?'text':'password';
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='Checking';go(await stretch($('p').value.trim().toLowerCase().replace(/[\s-]+/g,'-')),true)};
+if(!window.crypto?.subtle){$('m').textContent='This browser is too old, or the link does not start with https.';$('b').disabled=true;return}
+const s=store.get();if(s)go(Uint8Array.from(atob(s),c=>c.charCodeAt(0)),false)})();
+</script></body></html>
