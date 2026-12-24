@@ -21,7 +21,7 @@ A password-locked website that shows an interactive 3D house.
 
 ## Decisions and why
 - **Encrypted files, not just a password box.** GitHub's hosting hands every file to anyone who asks. A password box alone would leave the files readable behind it. Here the browser unlocks them with the password (AES-256-GCM, key from PBKDF2 with 600,000 rounds).
-- **Five random words as the password.** Anyone can download the locked files and guess on their own computer, with no limit on tries, so a short password would not hold.
+- **The password carries all of the protection.** Anyone can download the locked files and guess on their own computer, with no limit on tries. Several random words are the strongest choice.
 - **"Remember on this device"** stores the unlocking key in that browser. Changing the password makes every device ask again.
 - **No outside services.** The 3D library and the font are included, so the site keeps working if another company's server changes.
 - **Changing the password does not lock out someone who saved a copy earlier.** Nothing can take back what a person has already opened.

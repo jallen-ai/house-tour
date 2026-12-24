@@ -32,7 +32,8 @@ if(!pw){
   put('index.html',html);put(`app.${tag}.js`,js);for(const f in files)put(f,files[f]);
 }else{
   // 3. Locked. AES-256-GCM, key stretched from the password. File names and sizes are all that is visible.
-  if(pw.length<20)throw Error('Anyone can download the encrypted files and guess offline, so the password must be long: use 5 random words.');
+  if(pw.length<8)throw Error('The password is too short.');   // the owner picks the password; longer is stronger, see README
+  if(pw!==pw.trim().toLowerCase().replace(/[\s-]+/g,'-'))throw Error('Write the password in lower case with dashes between words. The password page turns what people type into that form.');
   const ITER=600000,salt=crypto.createHash('sha256').update('house-tour|'+pw).digest().subarray(0,16);   // same password, same salt: remembered devices keep working after an update
   const key=crypto.pbkdf2Sync(pw,salt,ITER,32,'sha256');
   // The nonce comes from the file's own contents, so an unchanged picture encrypts to the same bytes and an update only uploads what changed.

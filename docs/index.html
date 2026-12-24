@@ -13,7 +13,7 @@ button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:9px;b
 <label class="c" id="s"><input id="v" type="checkbox">Show password</label><label class="c" id="r"><input id="k" type="checkbox" checked>Remember on this device</label>
 <button id="b">Open the house</button><progress id="g" max="1" value="0" hidden aria-label="Loading"></progress><p id="m" role="status"></p></form>
 <script>
-(()=>{const $=i=>document.getElementById(i),SALT=Uint8Array.from(atob('7bbLWE989Ui8YXufNBCbWQ=='),c=>c.charCodeAt(0)),ITER=600000,KEY='houseTour.key';
+(()=>{const $=i=>document.getElementById(i),SALT=Uint8Array.from(atob('NqX9MWyFTsDmKpfvRdwwRA=='),c=>c.charCodeAt(0)),ITER=600000,KEY='houseTour.key';
 const store={get(){try{return localStorage.getItem(KEY)}catch{}},set(v){try{localStorage.setItem(KEY,v)}catch{}},del(){try{localStorage.removeItem(KEY)}catch{}}};
 const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 const stretch=async pw=>new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:SALT,iterations:ITER},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']),256));
