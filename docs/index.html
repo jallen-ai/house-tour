@@ -25,7 +25,7 @@ async function enter(raw,typed){busy(true);$('m').textContent='Unlocking';let pa
  if(typed&&$('k').checked)store.set(btoa(String.fromCharCode(...raw)));
  $('i').textContent='Bringing in the house. The first visit takes the longest.';$('m').textContent='';
  const url={},list=Object.entries(page.map),all=list.reduce((a,[,v])=>a+v[1],0);let got=0,n=0;
- const type=f=>f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':f.endsWith('.woff2')?'font/woff2':'image/jpeg';
+ const type=f=>f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':f.endsWith('.json')?'application/json':f.endsWith('.woff2')?'font/woff2':'image/jpeg';
  await Promise.all(Array.from({length:6},async()=>{while(n<list.length){const[f,[a,z]]=list[n++];url[f]=URL.createObjectURL(new Blob([await open(k,await get(a))],{type:type(f)}));got+=z;$('g').value=got/all}}));
  const html=page.html.replace(/@@([^@]+)@@/g,(_,f)=>url[f]);window.HX=u=>url[u]||u;document.open();document.write(html);document.close()}
 const go=(raw,typed)=>enter(raw,typed).catch(()=>{busy(false);$('m').textContent='The house did not finish loading. Check your connection and try again.'});

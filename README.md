@@ -9,12 +9,14 @@ A password-locked website that shows an interactive 3D house.
 | `tools/build.mjs` | Turns the model's files into the locked website |
 | `tools/lock.html` | The password page |
 
+The address ending in `#tour` opens the guided walkthrough right after the password.
+
 ## Rules
 - **Never commit the readable model, drawings, or the password.** `model/` is ignored by git for this reason. A website and its repository can both be public, and git keeps old versions, so a file committed once stays findable.
 - The model is edited elsewhere. This repository only holds the locked copy.
 
 ## Publish an update
-1. Put the finished model files in `model/`.
+1. Put the finished model files in `model/`: the page, scripts, light files, `people.json` and `tex/`.
 2. `npm install`
 3. `HOUSE_PASSWORD='the family password' npm run build`
 4. Commit and push `docs/`.
