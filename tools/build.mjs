@@ -9,9 +9,9 @@ fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 
 // 1. One script file, with the 3D library inside it, so the site does not depend on another company's server.
 //    Every picture or data address goes through HX(), which the locked site uses to hand over the unlocked copy.
-const hx=c=>c.replace(/`url\(tex\/(\$\{[^}]+\})\.jpg\)`/g,'`url(${HX(`tex/$1.jpg`)})`').replace(/'url\((tex\/\w+\.jpg)\)'/g,"('url('+HX('$1')+')')").replace(/fetch\('([\w-]+\.json)'\)/g,"fetch(HX('$1'))");
+const hx=c=>c.replace(/`url\(tex\/(\$\{[^}]+\})\.jpg\)`/g,'`url(${HX(`tex/$1.jpg`)})`').replace(/'url\((tex\/\w+\.jpg)\)'/g,"('url('+HX('$1')+')')").replace(/fetch\('([\w/-]+\.json)'\)/g,"fetch(HX('$1'))").replace(/\.src='(\w+\/)'\+(\w+)\+'(\.\w+)'/g,".src=HX('$1'+$2+'$3')");
 const js=(await esbuild.build({stdin:{contents:"import{DefaultLoadingManager as M}from'three';M.setURLModifier(u=>HX(u));import'./app.js';",resolveDir:path.resolve(src)},nodePaths:[nm],bundle:true,minify:true,format:'esm',target:'es2022',write:false,
-  plugins:[{name:'hx',setup(b){b.onLoad({filter:/app\.js$/},a=>{const c=hx(fs.readFileSync(a.path,'utf8'));if(/url\(tex\//.test(c))throw Error('A picture address in app.js is written in a new way. Teach hx() in build.mjs about it.');if(/fetch\((?!HX\()/.test(c))throw Error('app.js loads a file in a new way. Teach hx() in build.mjs about it.');return{contents:c,loader:'js'}})}}]})).outputFiles[0].text;
+  plugins:[{name:'hx',setup(b){b.onLoad({filter:/app\.js$/},a=>{const c=hx(fs.readFileSync(a.path,'utf8'));if(/url\(tex\//.test(c))throw Error('A picture address in app.js is written in a new way. Teach hx() in build.mjs about it.');if(/fetch\((?!HX\()|\.src=['`"]/.test(c))throw Error('app.js loads a file in a new way. Teach hx() in build.mjs about it.');return{contents:c,loader:'js'}})}}]})).outputFiles[0].text;
 
 // 2. The page: drop the outside font and library links, use local copies.
 let html=fs.readFileSync(path.join(src,'index.html'),'utf8');
@@ -20,7 +20,7 @@ cut(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/,'the font link');cut(/<
 const left=html.match(/(?:src|href)="https?:\/\/[^"]+"/g);if(left)console.warn('Links that leave the site:',left);
 const robots='<meta name="robots" content="noindex,nofollow">';html=html.replace('</title>','</title>'+robots);
 const files={};for(const w of[400,500,600])files[`fonts/jost-${w}.woff2`]=fs.readFileSync(path.join(nm,`@fontsource/jost/files/jost-latin-${w}-normal.woff2`));
-for(const f of fs.readdirSync(path.join(src,'tex')))if(/\.(jpg|png|webp)$/.test(f))files['tex/'+f]=fs.readFileSync(path.join(src,'tex',f));
+for(const d of['tex','photos'])if(fs.existsSync(path.join(src,d)))for(const f of fs.readdirSync(path.join(src,d)))if(/\.(jpg|png|webp|json)$/.test(f))files[d+'/'+f]=fs.readFileSync(path.join(src,d,f));
 for(const f of fs.readdirSync(src))if(/\.(png|jpg|webp|json)$/.test(f)&&!/^package/.test(f))files[f]=fs.readFileSync(path.join(src,f));
 const css=url=>'<style>'+[400,500,600].map(w=>`@font-face{font-family:Jost;font-weight:${w};font-display:swap;src:url(${url(`fonts/jost-${w}.woff2`)}) format("woff2")}`).join('')+'</style>';
 const put=(p,d)=>{p=path.join(out,p);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,d)};

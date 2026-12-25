@@ -16,7 +16,7 @@ The address ending in `#tour` opens the guided walkthrough right after the passw
 - The model is edited elsewhere. This repository only holds the locked copy.
 
 ## Publish an update
-1. Put the finished model files in `model/`: the page, scripts, light files, `people.json` and `tex/`.
+1. Put the finished model files in `model/`: the page, scripts, light files, `people.json`, `tex/` and `photos/`.
 2. `npm install`
 3. `HOUSE_PASSWORD='the family password' npm run build`
 4. Commit and push `docs/`.
